@@ -4,7 +4,7 @@ This is an **unofficial fork** of [Lambda1VR](https://github.com/Team-Beef-Studi
 
 It is **not** made, endorsed or supported by Team Beef Studios, the Xash3D / FWGS team or Valve. Please don't report problems with this fork to them.
 
-**Source only.** This repository contains no game files, models, sounds or prebuilt APK. **You must legally own Half-Life** ([Steam](https://store.steampowered.com/app/70/HalfLife/)) and copy its `valve` folder to your headset, as described in the original README below.
+**Source only.** This repository contains no game files, models, sounds or prebuilt APK. The only binary it includes is the open-source Khronos OpenXR loader. **You must legally own Half-Life** ([Steam](https://store.steampowered.com/app/70/HalfLife/)) and copy its `valve` folder to your headset, as described in the original README below.
 
 ## What this fork adds
 
@@ -60,8 +60,8 @@ The original "Building" section below is out of date. Instead you need:
 - Clone with submodules (this fork's four HLSDK repos carry the instant-crouch change):
   `git clone --recursive -b comfort-locomotion https://github.com/VisCulture/Lambda1VR.git`
 - The clone path must not contain spaces (ndk-build fails on them).
-- **OpenXR loader** (not in the repo; Apache-2.0): take `libopenxr_loader.so` for arm64-v8a from the Khronos `org.khronos.openxr:openxr_loader_for_android` 1.0.34 package on Maven Central. Copy it to `Projects/AndroidPrebuilt/jni/libopenxr_loader.so` and to `Projects/Android/libs/arm64-v8a/libopenxr_loader_meta.so`.
-- **Runtime assets** (not in the repo): the VR hand and weapon models, sounds and menu backgrounds come from the official [Lambda1VR release APK](https://github.com/Team-Beef-Studios/Lambda1VR/releases). Extract its `assets/` folder over this repo's `assets/` folder.
+- **OpenXR loader**: included. It is the unmodified Khronos OpenXR loader 1.0.34 (Apache-2.0). See `third_party/openxr_loader/` for its source, checksum and licenses.
+- **Runtime assets** (not in the repo): the VR hand and weapon models, sounds and menu backgrounds come from the official Lambda1VR release APK. Run `scripts/fetch-official-assets.sh` to fetch them. The script downloads the v1.7.4 APK from [Team Beef's GitHub releases](https://github.com/Team-Beef-Studios/Lambda1VR/releases), checks its SHA-256 and copies its 194 extra asset files into `assets/`. It needs `curl` and `unzip`, and it never overwrites files that are already in the repo. These files belong to their authors (see https://www.lambda1vr.com/credits.html), and this fork does not redistribute them.
 - Build: `cd Projects/Android && ./gradlew assembleRelease`. Without `-Pkey.store=...` and the related properties, the APK is signed with a debug key.
 
 ## Changes from upstream
