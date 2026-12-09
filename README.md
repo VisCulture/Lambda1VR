@@ -56,7 +56,7 @@ It is **not** made, endorsed or supported by Team Beef Studios, the Xash3D / FWG
 
 The original "Building" section below is out of date. Instead you need:
 
-- Java 17, the Android SDK, and **NDK 25.1.8937393**.
+- Java 17, the Android SDK, and **NDK 25.1.8937393**. Set `ANDROID_HOME` to your SDK folder (the `local.properties` from upstream points at a Windows path that Gradle ignores when it does not exist).
 - Clone with submodules (this fork's four HLSDK repos carry the instant-crouch change):
   `git clone --recursive -b comfort-locomotion https://github.com/VisCulture/Lambda1VR.git`
 - The clone path must not contain spaces (ndk-build fails on them).
