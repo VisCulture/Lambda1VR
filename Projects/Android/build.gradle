@@ -25,7 +25,9 @@ android {
         // Gradle replaces the manifest package with this value, which must
         // be unique on a system.  If you don't change it, a new app
         // will replace an older one.
-        applicationId "com.drbeef." + project.archivesBaseName
+        // VisCulture fork: its own app ID so it installs alongside the official Lambda1VR.
+        // The Java package / namespace stays com.drbeef.lambda1vr (the native JNI names depend on it).
+        applicationId "com.visculture.lambda1vr.teleportcomfort"
 
         externalNativeBuild {
             ndk {
