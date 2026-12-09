@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   layout so options no longer overlap. */
 /*
 Copyright (C) 1997-2001 Id Software, Inc.
 
@@ -210,14 +212,14 @@ void CMenuVidOptions::_Init( void )
 	height.SetDrawValue(true);
 	height.LinkCvar( "vr_height_adjust" );
 
-	vignette.SetCoord( 72, 520 );
+	vignette.SetCoord( 72, 555 );
 	vignette.SetNameAndStatus( "Comfort Vignette", "Set Comfort Vignette" );
 	vignette.Setup( 0.0, 0.7, 0.05 );
 	vignette.SetDrawValue(true);
 	vignette.LinkCvar( "vr_comfort_mask" );
 
 	vbo.SetNameAndStatus( "Use VBO", "Use new world renderer. Faster, but causes issues with flashlight" );
-	vbo.SetCoord( 72, 555 );
+	vbo.SetCoord( 72, 610 );
 	vbo.LinkCvar( "r_vbo" );
 //	vbo.onChanged = CMenuCheckBox::BitMaskCb;
 //	vbo.onChanged.pExtra = &bump.iFlags;
@@ -225,7 +227,7 @@ void CMenuVidOptions::_Init( void )
 	vbo.iMask = QMF_GRAYED;
 
 	actionables.SetNameAndStatus( "Highlight Usable Objects", "Enables highlighting of objects when they can be \"used\"" );
-	actionables.SetCoord( 72, 605 );
+	actionables.SetCoord( 72, 655 );
 	actionables.LinkCvar( "vr_highlight_actionables" );
 
 	//fastSky.SetNameAndStatus( "Draw simple sky", "enable/disable fast sky rendering (for old computers)" );
@@ -233,15 +235,15 @@ void CMenuVidOptions::_Init( void )
 	//fastSky.LinkCvar( "r_fastsky" );
 
 	hiTextures.SetNameAndStatus( "Allow materials", "let engine replace 8-bit textures with full color hi-res prototypes (if present)" );
-	hiTextures.SetCoord( 72, 655 );
+	hiTextures.SetCoord( 72, 700 );
 	hiTextures.LinkCvar( "host_allow_materials" );
 
 	fps.SetNameAndStatus( "Show FPS", "Show FPS Counter" );
-	fps.SetCoord( 72, 705 );
+	fps.SetCoord( 72, 745 );
 	fps.LinkCvar( "cl_showfps" );
 
 	done.SetNameAndStatus( "Done", "Go back to the Video Menu" );
-	done.SetCoord( 72, 755 );
+	done.SetCoord( 72, 800 );
 	done.SetPicture( PC_DONE );
 	done.onActivated = VoidCb( &CMenuVidOptions::SaveAndPopMenu );
 

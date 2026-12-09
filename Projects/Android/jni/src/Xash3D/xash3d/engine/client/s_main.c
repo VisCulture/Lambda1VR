@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   mutes sound while a train ride is skipped. */
 /*
 s_main.c - sound engine
 Copyright (C) 2009 Uncle Mike
@@ -17,6 +19,7 @@ GNU General Public License for more details.
 
 #include "common.h"
 #include "sound.h"
+#include "vr_trainskip.h"
 #include "client.h"
 #include "con_nprint.h"
 #include "ref_params.h"
@@ -101,6 +104,10 @@ float S_GetMasterVolume( void )
 		scale = bound( 0.0f, soundfade.percent / 100.0f, 1.0f );
 		scale = 1.0f - scale;
 	}
+
+	// Lambda1VR: silent while a train ride is being skipped
+	scale *= 1.0f - CL_VRTrainSkip_Blackout();
+
 	return s_volume->value * scale;
 }
 

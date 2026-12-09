@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   per-frame teleport and train-skip hooks. */
 /*
 sv_main.c - server main loop
 Copyright (C) 2007 Uncle Mike
@@ -15,6 +17,8 @@ GNU General Public License for more details.
 
 #include "common.h"
 #include "server.h"
+#include "vr_trainskip.h"
+#include "vr_teleport.h"
 #include "net_encode.h"
 
 #include "errno.h"
@@ -653,6 +657,12 @@ void SV_RunGameFrame( void )
 	SV_Physics();
 
 	sv.time += host.frametime;
+
+	// Lambda1VR: train ride skip (may run extra ticks while skipping)
+	SV_VRTrainSkip_Frame();
+
+	// Lambda1VR: teleport - remember the moving train/platform under the player
+	SV_VRTeleport_Frame();
 }
 
 /*

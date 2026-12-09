@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   status text no longer repeated for QMF_NOTIFY items. */
 /*
 Framework.cpp -- base menu fullscreen root window
 Copyright (C) 2017 a1batross
@@ -61,7 +63,9 @@ void CMenuFramework::Draw()
 
 	// todo: move to framework?
 	// draw status text
-	if( item && item == lastItem && ( ( statusText = item->szStatusText ) != NULL ) )
+	// Items with QMF_NOTIFY already draw their description next to themselves
+	// (e.g. the main menu buttons), so don't repeat it on the status line.
+	if( item && item == lastItem && !( item->iFlags & QMF_NOTIFY ) && ( ( statusText = item->szStatusText ) != NULL ) )
 	{
 		float alpha = bound( 0, ((( uiStatic.realTime - statusFadeTime ) - 100 ) * 0.01f ), 1 );
 		int r, g, b, x, len;

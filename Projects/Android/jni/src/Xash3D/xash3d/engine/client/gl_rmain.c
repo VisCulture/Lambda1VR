@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   draws the teleport arc and landing marker. */
 /*
 gl_rmain.c - renderer main loop
 Copyright (C) 2010 Uncle Mike
@@ -19,6 +21,7 @@ GNU General Public License for more details.
 #include "common.h"
 #include "client.h"
 #include "gl_local.h"
+#include "vr_teleport.h"
 #include "mathlib.h"
 #include "library.h"
 #include "beamdef.h"
@@ -1217,6 +1220,8 @@ void R_DrawEntitiesOnList( void )
 	glState.drawTrans = false;
 	pglDepthMask( GL_TRUE );
 	pglDisable( GL_BLEND );	// Trinity Render issues
+
+	R_DrawVRTeleport(); // teleport arc + landing marker (no-op unless aiming)
 
     R_DrawHandModel(0); // left
     R_DrawHandModel(1); // right

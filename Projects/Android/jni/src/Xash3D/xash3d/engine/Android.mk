@@ -1,3 +1,5 @@
+# Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+# builds the teleport and train-skip sources.
 #Xash Engine Android port
 #Copyright (c) nicknekit
 
@@ -47,6 +49,9 @@ LAMBDA1VR_SRC_FILES := \
 		   $(LOCAL_PATH)/../../../Lambda1VR/VrInputAlt.c \
 		   $(LOCAL_PATH)/../../../Lambda1VR/VrInputAlt2.c \
 		   $(LOCAL_PATH)/../../../Lambda1VR/VrInputOne.c \
+		   $(LOCAL_PATH)/../../../Lambda1VR/VrTeleport.c \
+		   $(LOCAL_PATH)/../../../Lambda1VR/VrTrainSkip.c \
+		   $(LOCAL_PATH)/../../../Lambda1VR/VrCrouch.c \
 		   $(LOCAL_PATH)/../../../Lambda1VR/argtable3.c
 
 LOCAL_SRC_FILES := \
@@ -66,6 +71,8 @@ LOCAL_SRC_FILES := \
            client/cl_tent.c \
            client/cl_video.c \
            client/cl_view.c \
+           client/cl_vrteleport.c \
+           client/cl_vrtrain.c \
            client/cl_netgraph.c \
            client/gl_backend.c \
            client/gl_beams.c \
@@ -138,6 +145,8 @@ LOCAL_SRC_FILES := \
            common/zone.c \
            common/crashhandler.c \
            server/sv_client.c \
+           server/sv_vrteleport.c \
+           server/sv_vrtrain.c \
            server/sv_cmds.c \
            server/sv_custom.c \
            server/sv_frame.c \

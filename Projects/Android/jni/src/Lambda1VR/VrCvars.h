@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   added vr_force_standing. */
 #include <common/common.h>
 #include <common/cvardef.h>
 #include <common/xash3d_types.h>
@@ -18,6 +20,7 @@ extern convar_t	*vr_refresh;
 extern convar_t	*vr_control_scheme;
 extern convar_t	*vr_enable_crouching;
 extern convar_t	*vr_height_adjust;
+extern convar_t	*vr_force_standing;
 extern convar_t	*vr_flashlight_model;
 extern convar_t	*vr_hand_model;
 extern convar_t	*vr_mirror_weapons;

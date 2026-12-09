@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   half-texel font sampling fix (broken lines under menu text). */
 /*
 console.c - developer console
 Copyright (C) 2007 Uncle Mike
@@ -670,10 +672,13 @@ int Con_DrawGenericChar( int x, int y, int number, rgba_t color )
 	R_GetTextureParms( &w, &h, con.curFont->hFontTexture );
 
 	// calc rectangle
-	s1 = (float)rc->left / (float)w;
-	t1 = (float)rc->top / (float)h;
-	s2 = (float)rc->right / (float)w;
-	t2 = (float)rc->bottom / (float)h;
+	// Half a texel inside the cell. Glyph rows touch in the font texture, so sampling
+	// right on the edge picked up the top of the row below when the menu is scaled
+	// (broken lines under every word in the VR menus).
+	s1 = ((float)rc->left + 0.5f) / (float)w;
+	t1 = ((float)rc->top + 0.5f) / (float)h;
+	s2 = ((float)rc->right - 0.5f) / (float)w;
+	t2 = ((float)rc->bottom - 0.5f) / (float)h;
 	width = (rc->right - rc->left) * con_fontscale->value;
 	height = (rc->bottom - rc->top) * con_fontscale->value;
 

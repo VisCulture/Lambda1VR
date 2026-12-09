@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   jump blocked in teleport mode; crouch toggle filter. */
 /************************************************************************************
 
 Filename	:	VrInputRight.c 
@@ -16,6 +18,8 @@ Authors		:	Simon Brown
 #include <client/client.h>
 
 #include "VrInput.h"
+#include "VrTeleport.h"
+#include "VrCrouch.h"
 
 bool xash_initialised;
 
@@ -106,9 +110,17 @@ float nonLinearFilter(float in)
     return val;
 }
 
+// Teleport mode turns jump off (it can cause motion sickness). Releases always go through.
+static bool isBlockedAction(const char* action)
+{
+    return !Q_strcmp(action, "+jump") && VR_Teleport_JumpBlocked();
+}
+
 void sendButtonActionSimple(const char* action)
 {
     char command[256];
+    if (isBlockedAction(action) || VR_Crouch_Filter(action, true))
+        return;
     Q_snprintf( command, sizeof( command ), "%s\n", action );
     Cbuf_AddText( command );
 }
@@ -121,6 +133,8 @@ bool between(float min, float val, float max)
 void sendButtonAction(const char* action, long buttonDown)
 {
     char command[256];
+    if ((buttonDown && isBlockedAction(action)) || VR_Crouch_Filter(action, buttonDown != 0))
+        return;
     Q_snprintf( command, sizeof( command ), "%s\n", action );
     if (!buttonDown)
     {

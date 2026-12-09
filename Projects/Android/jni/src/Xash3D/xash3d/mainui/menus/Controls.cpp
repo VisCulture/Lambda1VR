@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   teleport, train-skip and always-standing options; layout. */
 /*
 Copyright (C) 1997-2001 Id Software, Inc.
 
@@ -71,6 +73,10 @@ private:
     CMenuCheckBox	quickCrouchJump;
     CMenuCheckBox	useGesture;
     CMenuCheckBox	smoothTurn;
+    CMenuCheckBox	teleportMovement;
+    CMenuCheckBox	teleportMarker;
+    CMenuCheckBox	trainSkip;
+    CMenuCheckBox	forceStanding;
     CMenuSlider	snapTurnAngle;
     CMenuSlider useGestureBoundary;
 
@@ -101,7 +107,7 @@ void CMenuControls::_Init( void )
     AddButton( "OK", "Apply changes and return to configuration menu", PC_OK, VoidCb( &CMenuControls::SetConfig ) );
 	AddButton( "Cancel", "Return to configuration menu", PC_CANCEL,	VoidCb( &CMenuControls::Cancel ) );
 
-    hmdWalkDirection.SetNameAndStatus( "HMD Oriented Movement Direction", "Check to enable Gaze based directional movement" );
+    hmdWalkDirection.SetNameAndStatus( "Head-Directed Movement", "Check to move in the direction you are looking (off: the direction the off-hand controller points)" );
     hmdWalkDirection.SetCoord( 320, 450 );
     hmdWalkDirection.LinkCvar( "vr_walkdirection" );
 
@@ -110,28 +116,44 @@ void CMenuControls::_Init( void )
     quickCrouchJump.LinkCvar( "vr_quick_crouchjump" );
 
     mirrorWeapons.SetNameAndStatus( "Mirror Weapon Models", "Check to mirror weapon models (for left-handed play to avoid seeing missing sides)" );
-    mirrorWeapons.SetCoord( 320, 500 );
+    mirrorWeapons.SetCoord( 320, 492 );
     mirrorWeapons.LinkCvar( "vr_mirror_weapons" );
 
     handModels.SetNameAndStatus( "Draw Hand Models", "Check to enable controllers rendered as hand models" );
-    handModels.SetCoord( 720, 500 );
+    handModels.SetCoord( 720, 492 );
     handModels.LinkCvar( "vr_hand_model" );
 
     headTorch.SetNameAndStatus( "Head-based Torch", "Check to enable head-torch (Half-life & Blueshift only)" );
-    headTorch.SetCoord( 320, 550 );
+    headTorch.SetCoord( 320, 534 );
     headTorch.LinkCvar( "vr_headtorch" );
 
     useGesture.SetNameAndStatus( "Gesture Triggered Use", "Toggles triggering of use action by gesture" );
-    useGesture.SetCoord( 720, 550 );
+    useGesture.SetCoord( 720, 534 );
     useGesture.LinkCvar( "vr_gesture_triggered_use" );
 
     reverseTorch.SetNameAndStatus( "Reverse Torch Direction", "Check to reverse torch direction" );
-    reverseTorch.SetCoord( 320, 600 );
+    reverseTorch.SetCoord( 320, 576 );
     reverseTorch.LinkCvar( "vr_reversetorch" );
 
     smoothTurn.SetNameAndStatus( "Smooth Turn", "Toggles smooth turning" );
-    smoothTurn.SetCoord( 720, 600 );
+    smoothTurn.SetCoord( 720, 576 );
     smoothTurn.LinkCvar( "vr_smoothturn" );
+
+    teleportMovement.SetNameAndStatus( "Teleport Movement", "Hold the movement stick forward to aim, release to teleport (off: smooth thumbstick movement)" );
+    teleportMovement.SetCoord( 320, 618 );
+    teleportMovement.LinkCvar( "vr_movement_mode" );
+
+    teleportMarker.SetNameAndStatus( "Show Teleport Marker", "Show the landing marker at the end of the teleport arc" );
+    teleportMarker.SetCoord( 720, 618 );
+    teleportMarker.LinkCvar( "vr_teleport_marker" );
+
+    trainSkip.SetNameAndStatus( "Train Ride Skip Prompt", "While riding a train, show a prompt to skip the ride (hold X, or A when left-handed)" );
+    trainSkip.LinkCvar( "vr_train_skip" );
+    trainSkip.SetCoord( 320, 660 );
+
+    forceStanding.SetNameAndStatus( "Always Standing Height", "In-game height stays at standing height when you sit or lie down (off: follows your real head height)" );
+    forceStanding.LinkCvar( "vr_force_standing" );
+    forceStanding.SetCoord( 720, 660 );
 
     snapTurnAngle.SetNameAndStatus( "Snap/Smooth Turn:", "Controller turn angle per frame" );
     snapTurnAngle.Setup( 0.0, 90.0, 1.0f );
@@ -160,6 +182,10 @@ void CMenuControls::_Init( void )
     AddItem( smoothTurn );
     AddItem( useGesture );
     AddItem( useGestureBoundary );
+    AddItem( teleportMovement );
+    AddItem( teleportMarker );
+    AddItem( trainSkip );
+    AddItem( forceStanding );
 
 }
 
@@ -194,6 +220,10 @@ void CMenuControls::SetConfig( )
     smoothTurn.WriteCvar();
     useGesture.WriteCvar();
     useGestureBoundary.WriteCvar();
+    teleportMovement.WriteCvar();
+    teleportMarker.WriteCvar();
+    trainSkip.WriteCvar();
+    forceStanding.WriteCvar();
 
     // We're done now, just close
     Hide();

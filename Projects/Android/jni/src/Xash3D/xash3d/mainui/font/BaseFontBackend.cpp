@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   glyph padding in the font atlas (broken lines under menu text). */
 /*
 BaseFontBackend.cpp - common font renderer backend code
 Copyright (C) 2017 a1batross
@@ -77,6 +79,11 @@ void CBaseFont::GetTextureName(char *dst, size_t len) const
 
 #define MAX_PAGE_SIZE 256
 
+// Empty texels between glyphs in the atlas. The menu is drawn scaled with linear
+// filtering, so with 1 texel the bottom of each glyph picked up the top of the
+// row below it (faint broken lines under every word).
+#define GLYPH_PADDING 4
+
 void CBaseFont::UploadGlyphsForRanges(charRange_t *range, int rangeSize)
 {
 	const int maxWidth = GetMaxCharWidth();
@@ -110,7 +117,7 @@ void CBaseFont::UploadGlyphsForRanges(charRange_t *range, int rangeSize)
 			GetCharRGBA( ch, nullPt, tempDrawSize, temp, drawSize );
 
 			// see if we need to go down or create a new page
-			if( xstart + drawSize.w > (int)hdr->width )
+			if( xstart + drawSize.w + GLYPH_PADDING > (int)hdr->width )
 			{
 				// update or push
 				if( lines.IsValidIndex( line ) )
@@ -131,10 +138,10 @@ void CBaseFont::UploadGlyphsForRanges(charRange_t *range, int rangeSize)
 					xstart = 0;
 
 				}
-				ystart -= height + 1; // HACKHACK: Add more space between rows, this removes ugly 1 height pixel rubbish
+				ystart -= height + GLYPH_PADDING; // space between rows, see GLYPH_PADDING
 
 				// No free space now
-				if( ystart - height - 1 <= 0 )
+				if( ystart - height - GLYPH_PADDING <= 0 )
 				{
 					if( hdr->height <= (int)hdr->width ) // prioritize height grow
 					{
@@ -181,7 +188,7 @@ void CBaseFont::UploadGlyphsForRanges(charRange_t *range, int rangeSize)
 			}
 
 			// move xstart
-			xstart += drawSize.w;
+			xstart += drawSize.w + GLYPH_PADDING;
 
 			glyph_t glyph;
 			glyph.ch = ch;

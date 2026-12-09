@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   always-standing eye height; train-skip prompt drawing. */
 /*
 cl_view.c - player rendering positioning
 Copyright (C) 2009 Uncle Mike
@@ -17,6 +19,7 @@ GNU General Public License for more details.
 
 #include "common.h"
 #include "client.h"
+#include "vr_trainskip.h"
 #include "const.h"
 #include "entity_types.h"
 #include "gl_local.h"
@@ -38,6 +41,7 @@ update refdef values each frame
 extern cvar_t *vr_worldscale;
 extern convar_t	*vr_weapon_stabilised;
 extern convar_t	*vr_height_adjust;
+extern convar_t	*vr_force_standing;
 
 extern float playerHeight;
 extern float hmdPosition[3];
@@ -144,7 +148,16 @@ void V_SetupRefDef( void )
 #ifdef VR
     //Only reasonable place to do this
     cl.refdef.viewheight[2] -= (GORDON_FREEMAN_HEIGHT * vr_worldscale->value); // subtract Gordon's default height
-	cl.refdef.viewheight[2] += (hmdPosition[1] + vr_height_adjust->value) * vr_worldscale->value;
+	if (vr_force_standing && vr_force_standing->integer)
+	{
+		//Always standing: the in-game eye height is Gordon's whatever the player's real head height is,
+		//so seated or lying-down play looks the same as standing. Only in-game crouching lowers the view.
+		cl.refdef.viewheight[2] += (GORDON_FREEMAN_HEIGHT + vr_height_adjust->value) * vr_worldscale->value;
+	}
+	else
+	{
+		cl.refdef.viewheight[2] += (hmdPosition[1] + vr_height_adjust->value) * vr_worldscale->value;
+	}
 
 	cl.refdef.weapon.flags = 0;
 	cl.refdef.weapon.flags |= vr_weapon_stabilised->integer;
@@ -485,6 +498,7 @@ void V_PostRender( void )
 		SCR_RSpeeds();
 		SCR_NetSpeeds();
 		SCR_DrawFPS();
+		SCR_DrawVRTrainSkip();
 		R_Strobe_DrawDebugInfo( );
 
 		SCR_DrawPos();

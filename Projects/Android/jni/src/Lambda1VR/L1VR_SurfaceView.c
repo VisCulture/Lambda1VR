@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   teleport, train-ride skip and crouch hooks, always-standing height, new cvars and a one-time comfort-defaults migration. */
 #include <stdio.h>
 #include <ctype.h>
 #include <stdlib.h>
@@ -13,6 +15,10 @@
 #include "VrInput.h"
 #include "VrCvars.h"
 #include "VrCommon.h"
+#include "VrTeleport.h"
+#include "VrTrainSkip.h"
+#include "VrCrouch.h"
+#include <common/vr_trainskip.h>
 
 #include <common/common.h>
 #include <common/library.h>
@@ -177,7 +183,17 @@ void VR_SetHMDPosition( float x, float y, float z )
         playerHeight = y;
     }
 
-	if (!VR_UseScreenLayer())
+	if (vr_force_standing->integer)
+	{
+		//Real-world crouch detection is off in always-standing mode (it would fire when seated or
+		//lying down). Release it if it was active when the setting changed.
+		if (ducked == DUCK_CROUCHED)
+		{
+			ducked = DUCK_NOTDUCKED;
+			sendButtonAction("+crouch", 0);
+		}
+	}
+	else if (!VR_UseScreenLayer())
     {
     	if (vr_enable_crouching->value > 0.0f && vr_enable_crouching->value < 0.98f) {
             //Do we trigger crouching based on player height?
@@ -227,8 +243,17 @@ void VR_GetMove( float *forward, float *side, float *yaw, float *pitch, float *r
 		driftCorrection = 0;
 	}
 
-	*forward = remote_movementForward + positional_movementForward;
-    *side = remote_movementSideways + positional_movementSideways;
+	if (VR_Teleport_SuppressStickMovement())
+	{
+		//Teleport locomotion: ignore the thumbstick, keep room-scale movement
+		*forward = positional_movementForward;
+		*side = positional_movementSideways;
+	}
+	else
+	{
+		*forward = remote_movementForward + positional_movementForward;
+		*side = remote_movementSideways + positional_movementSideways;
+	}
 	*yaw = hmdorientation[YAW] + snapTurn + driftCorrection;
 	*pitch = hmdorientation[PITCH];
 	*roll = hmdorientation[ROLL];
@@ -395,6 +420,8 @@ convar_t	*vr_quick_crouchjump;
 convar_t	*vr_stereo_side;
 convar_t	*vr_gesture_triggered_use;
 convar_t	*vr_use_gesture_boundary;
+convar_t	*vr_force_standing;
+convar_t	*vr_settings_version;
 
 
 void initialize_gl4es();
@@ -445,7 +472,7 @@ void VR_Init()
     vr_hand_model = Cvar_Get( "vr_hand_model", "1", CVAR_ARCHIVE, "Set to 0 to prevent drawing the hand models" );
 	vr_mirror_weapons = Cvar_Get( "vr_mirror_weapons", "0", CVAR_ARCHIVE, "Set to 1 to mirror the weapon models (for left handed use)" );
     vr_weapon_backface_culling = Cvar_Get( "vr_weapon_backface_culling", "0", CVAR_ARCHIVE, "Use to enable whether back face culling is used on weapon viewmodel" );
-	vr_comfort_mask = Cvar_Get( "vr_comfort_mask", "0.0", CVAR_ARCHIVE, "Use to reduce motion sickness, 0.0 is off, 1.0 is fully obscured, probably go with 0.7, anything less than 0.5 is barely visible" );
+	vr_comfort_mask = Cvar_Get( "vr_comfort_mask", "0.6", CVAR_ARCHIVE, "Use to reduce motion sickness, 0.0 is off, 1.0 is fully obscured, probably go with 0.7, anything less than 0.5 is barely visible" );
     vr_controller_ladders = Cvar_Get( "vr_controller_ladders", "0", CVAR_ARCHIVE, "Set to 0 to use ladder climb direction based on HMD, otherwise off-hand controller angle is used" );
 	vr_controller_tracking_haptic = Cvar_Get( "vr_controller_tracking_haptic", "1", CVAR_ARCHIVE, "Set to 0 to disable haptic blip when dominant controller loses tracking" );
 	vr_highlight_actionables = Cvar_Get( "vr_highlight_actionables", "1", CVAR_ARCHIVE, "Set to 0 to disable highlighting of actionable objects/entities" );
@@ -454,9 +481,50 @@ void VR_Init()
     vr_quick_crouchjump = Cvar_Get( "vr_quick_crouchjump", "1", CVAR_ARCHIVE, "Set to 0 to disable quick crouch-jump mode (double clicking jump button triggers duck)" );
     vr_gesture_triggered_use = Cvar_Get( "vr_gesture_triggered_use", "1", CVAR_ARCHIVE, "Set to 0 to disable use gesture, 1 to enable" );
     vr_use_gesture_boundary = Cvar_Get( "vr_use_gesture_boundary", "0.35", CVAR_ARCHIVE, "Use gesture boundary" );
+    vr_force_standing = Cvar_Get( "vr_force_standing", "1", CVAR_ARCHIVE, "1 - in-game height is always standing height (for seated or lying-down play), 0 - follows your real head height" );
 
     //Not to be changed by users, as it will be overwritten anyway
 	vr_stereo_side = Cvar_Get( "vr_stereo_side", "0", CVAR_READ_ONLY, "Eye being drawn" );
+
+	//Teleport locomotion settings
+	VR_Teleport_InitCvars();
+	SV_VRTrainSkip_InitCvars();
+	VR_Crouch_InitCvars();
+
+	//One-time switch to the comfort defaults. config.cfg from an older install keeps its
+	//old values (e.g. a game-data package that turns the FPS counter on), so apply them once.
+	//After this, whatever the player picks in the menus is kept.
+	vr_settings_version = Cvar_Get( "vr_settings_version", "0", CVAR_ARCHIVE, "Internal: last settings migration applied" );
+	if (vr_settings_version->integer < 1)
+	{
+		Cvar_Set( "vr_movement_mode", "1" );	// teleport
+		Cvar_Set( "vr_smoothturn", "0" );		// snap turning
+		if (vr_turn_angle->value < 10.0f)
+			Cvar_Set( "vr_turn_angle", "45" );	// below 10 means smooth turning
+		if (vr_comfort_mask->value <= 0.0f)
+			Cvar_Set( "vr_comfort_mask", "0.6" );	// vignette while turning smoothly / moving on ladders and in water
+		Cvar_Set( "vr_weapon_recoil", "0" );
+		Cvar_Set( "vr_force_standing", "1" );
+		Cvar_Set( "vr_teleport_marker", "1" );
+		Cvar_Set( "vr_train_skip", "1" );
+		Cvar_Set( "cl_showfps", "0" );
+		Cvar_Set( "vr_settings_version", "1" );
+	}
+	if (vr_settings_version->integer < 2)
+	{
+		//Longer teleport range. Only replaces the old defaults, not values the player chose.
+		if (Cvar_VariableValue( "vr_teleport_max_distance" ) == 400.0f)
+			Cvar_Set( "vr_teleport_max_distance", "500" );
+		if (Cvar_VariableValue( "vr_teleport_arc_strength" ) == 650.0f)
+			Cvar_Set( "vr_teleport_arc_strength", "720" );
+		Cvar_Set( "vr_settings_version", "2" );
+	}
+	if (vr_settings_version->integer < 3)
+	{
+		//Crouch is an instant cut by default (a test build briefly saved the blink as on)
+		Cvar_Set( "vr_crouch_blink", "0" );
+		Cvar_Set( "vr_settings_version", "3" );
+	}
 
 	//Set up backpack weapon string (this depends on the game)
 	g_pszBackpackWeapon = getenv("VR_BACKPACK_WEAPON");
@@ -469,6 +537,9 @@ void VR_Init()
 
 void VR_HandleControllerInput() {
 	TBXR_UpdateControllers();
+
+	//Train ride skip prompt: may take over the X/A press before the scheme sees it
+	VR_TrainSkip_PreInput();
 	
 	//Call additional control schemes here
 	switch (vr_control_scheme->integer)
@@ -514,6 +585,13 @@ void VR_HandleControllerInput() {
 							xrButton_X, xrButton_Y, xrButton_A, xrButton_B);
 			break;
 	}
+
+	//Teleport locomotion runs after the scheme handler, so smooth movement and
+	//every other control behave exactly as before when teleport mode is off
+	VR_Teleport_Frame();
+
+	//Crouch toggle / blink
+	VR_Crouch_Frame();
 }
 
 void * AppThreadFunction( void * parm )

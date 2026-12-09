@@ -1,3 +1,5 @@
+/* Modified 2026-12 by VisCulture for Lambda1VR Teleport Comfort Version (unofficial):
+   vr_teleport and vr_skiptrain client commands. */
 /*
 sv_client.c - client interactions
 Copyright (C) 2008 Uncle Mike
@@ -3155,6 +3157,9 @@ void SV_SendRes_f( sv_client_t *cl )
 	Netchan_FragSend( &cl->netchan );
 }
 
+void SV_VRTeleport_f( sv_client_t *cl ); // sv_vrteleport.c
+void SV_VRTrainSkip_f( sv_client_t *cl ); // sv_vrtrain.c
+
 ucmd_t ucmds[] =
 {
 { "new", SV_New_f },
@@ -3178,6 +3183,8 @@ ucmd_t ucmds[] =
 { "continueloading", SV_ContinueLoading_f },
 { "kill", SV_Kill_f },
 { "_sv_build_info", SV_SendBuildInfo_f },
+{ "vr_teleport", SV_VRTeleport_f },
+{ "vr_skiptrain", SV_VRTrainSkip_f },
 { NULL, NULL }
 };
 
