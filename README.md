@@ -1,3 +1,81 @@
+# Lambda1VR Teleport Comfort Version (unofficial)
+
+This is an **unofficial fork** of [Lambda1VR](https://github.com/Team-Beef-Studios/Lambda1VR) by Team Beef Studios, maintained by [VisCulture](https://github.com/VisCulture). It adds comfort-first movement for players who get motion sick or play seated or lying down.
+
+It is **not** made, endorsed or supported by Team Beef Studios, the Xash3D / FWGS team or Valve. Please don't report problems with this fork to them.
+
+**Source only.** This repository contains no game files, models, sounds or prebuilt APK. **You must legally own Half-Life** ([Steam](https://store.steampowered.com/app/70/HalfLife/)) and copy its `valve` folder to your headset, as described in the original README below.
+
+## What this fork adds
+
+**Teleport movement (the default)**
+- Push the movement thumbstick forward to aim. A curved arc and a landing marker show where you'll land. Let go to teleport, and a short vibration confirms it.
+- Pull the stick back to take one short step backwards. It won't put you into a wall or off a ledge.
+- Walls, ceilings, slopes that are too steep and gaps you wouldn't fit through are rejected.
+- While you ride a moving train or lift, you can only teleport to somewhere else on that same vehicle.
+- Teleport is single-player only. Jump is off in teleport mode, except on ladders and in water.
+
+**Train ride skip**
+- On automatic train and tram rides, a "Hold X to skip the ride" prompt appears (A for left-handed control schemes). Hold the button for about half a second.
+- The screen fades to black and the sound goes quiet while the game fast-forwards. Every trigger and level change still happens in order.
+- Holding the button again, or taking damage, stops the skip. The prompt never appears on vehicles you drive yourself.
+
+**Body and crouch**
+- Always standing height: the in-game eye height stays at standing height whatever your real head height is.
+- Crouch is press once to crouch and press again to stand, and it happens instantly with no slow slide.
+
+**Comfort defaults and fixes**
+- 45° snap turning, a 0.6 comfort vignette, recoil off and the FPS counter hidden.
+- An existing `config.cfg` picks up these defaults once, on first launch. Anything you change after that is kept.
+- New settings menu options: Teleport Movement, Show Teleport Marker, Train Ride Skip Prompt and Always Standing Height.
+- Fixes for broken lines under menu text, overlapping video options and a repeated quit message.
+
+### New cvars (set in `config.cfg`)
+
+| Cvar | Default | Meaning |
+| --- | --- | --- |
+| `vr_movement_mode` | 1 | 1 teleport, 0 smooth thumbstick movement |
+| `vr_teleport_button` | 0 | 0 thumbstick forward, 1 off-hand trigger, 2 off-hand grip |
+| `vr_teleport_max_distance` | 500 | Maximum teleport distance (game units) |
+| `vr_teleport_arc_strength` / `_gravity` / `_length` | 720 / 800 / 1200 | Shape of the aiming arc |
+| `vr_teleport_step_distance` | 32 | Length of the step backwards |
+| `vr_teleport_cooldown` | 0.25 | Seconds between teleports |
+| `vr_teleport_marker` | 1 | Show the landing marker |
+| `vr_teleport_jump` | 0 | Allow jumping in teleport mode |
+| `vr_train_skip` | 1 | Show the train ride skip prompt |
+| `vr_train_skip_speed` | 20 | How many times faster a skipped ride runs (2–50) |
+| `vr_force_standing` | 1 | Always standing height (also turns off real-world crouch detection) |
+| `vr_crouch_toggle` | 1 | Crouch button toggles |
+| `vr_crouch_blink` | 0 | Blink the view instead of an instant cut when crouching |
+
+### Things to know
+- The app ID is `com.visculture.lambda1vr.teleportcomfort`, so it installs alongside the official Lambda1VR. Both apps use the same `/sdcard/xash` folder, so they share saves and `config.cfg`.
+- The loading-screen controls guide is an image that isn't included here, so it shows the original Lambda1VR controls. The controls above are correct.
+
+## Building this fork
+
+The original "Building" section below is out of date. Instead you need:
+
+- Java 17, the Android SDK, and **NDK 25.1.8937393**.
+- Clone with submodules (this fork's four HLSDK repos carry the instant-crouch change):
+  `git clone --recursive -b comfort-locomotion https://github.com/VisCulture/Lambda1VR.git`
+- The clone path must not contain spaces (ndk-build fails on them).
+- **OpenXR loader** (not in the repo; Apache-2.0): take `libopenxr_loader.so` for arm64-v8a from the Khronos `org.khronos.openxr:openxr_loader_for_android` 1.0.34 package on Maven Central. Copy it to `Projects/AndroidPrebuilt/jni/libopenxr_loader.so` and to `Projects/Android/libs/arm64-v8a/libopenxr_loader_meta.so`.
+- **Runtime assets** (not in the repo): the VR hand and weapon models, sounds and menu backgrounds come from the official [Lambda1VR release APK](https://github.com/Team-Beef-Studios/Lambda1VR/releases). Extract its `assets/` folder over this repo's `assets/` folder.
+- Build: `cd Projects/Android && ./gradlew assembleRelease`. Without `-Pkey.store=...` and the related properties, the APK is signed with a debug key.
+
+## Changes from upstream
+
+All changes are on the `comfort-locomotion` branch. `master` tracks upstream. New files carry a GPLv3 header, and each modified file starts with a "Modified 2026-12 by VisCulture" note.
+
+## License
+
+Same as upstream. The engine and app code are under the **GNU GPL v3** (see `LICENSE`). The HLSDK submodules are under Valve's **Half-Life 1 SDK License**, which allows free, non-commercial use only. This fork is free and always will be.
+
+Original Lambda1VR README follows.
+
+---
+
 ![Lambda1VR Banner](https://www.lambda1vr.com/img/banner2.jpg)
 
 # Lambda1VR
